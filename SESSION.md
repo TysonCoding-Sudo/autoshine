@@ -20,15 +20,17 @@
 - Brand gradient: cyan `#22d3ee` → violet `#a78bfa` (`--gold-grad` alias kept; `--gold` = cyan)
 - Micro-accents: pink `#f472b6`, lime `#a3e635`
 
-## Gallery placeholders (TODO list for photos)
-Placeholders live in `images/gallery/` — folder currently EMPTY. Each gallery figure shows the expected filename:
+## Gallery status
+Source folder: `Downloads\AUTOSHINE DEATILING & SPRAYPAINTING` (note folder typo). 5 of 6 slots filled (2 real photos, 3 marketing PNGs). Filled slots:
 
-1. `images/gallery/ceramic-coating.jpg` — Ceramic Coating
-2. `images/gallery/spray-painting.jpg` — Panel Respray
-3. `images/gallery/leather-revive.jpg` — Leather Revive
-4. `images/gallery/headlight-glow.jpg` — Headlight Glow
-5. `images/gallery/machine-polish.jpg` — Machine Polish
-6. `images/gallery/engine-bay.jpg` — Engine Bay Detail
+1. `images/gallery/ceramic-coating.jpg` — from `19492210981532172.jpg`
+2. `images/gallery/spray-painting.jpg` — from `9077636745165552.jpg`
+3. `images/gallery/leather-revive.png` — from `Black and White Modern Car Wash Instagram Post.png`
+4. `images/gallery/headlight-glow.png` — from `For call and text.png`
+5. `images/gallery/machine-polish.png` — from `Red and White Bold Car Wash and Detailing Flyer.png`
+
+**Remaining slot (placeholder):**
+- 6. Engine Bay Detail — `images/gallery/engine-bay.jpg` still waiting
 
 **To add a photo:** drop the file into `images/gallery/` with the name above, then in `index.html` replace:
 ```html
@@ -38,7 +40,7 @@ with:
 ```html
 <img src="images/gallery/<name>.jpg" alt="<describe>" width="400" height="300" loading="lazy" decoding="async" />
 ```
-(4:3 ratio, ~1200x900 works best. The CSS `.gallery__ph` rule can stay — it only applies to the placeholder.)
+(4:3 ratio, ~1200x900 best. CSS uses `aspect-ratio: 4/3` + `object-fit: cover`, so any source ratio is cropped to fit.)
 
 ## Key behaviour notes
 - Brand/phone/WhatsApp config in `js/main.js` top (`CONFIG`)

@@ -876,8 +876,17 @@ body::before {
   z-index: 2;
 }
 .gallery__item:hover::before { opacity: 1; }
-.gallery__item:hover .gallery__ph { transform: scale(1.06); }
+.gallery__item:hover .gallery__ph,
+.gallery__item:hover img { transform: scale(1.06); }
 .gallery__item:hover::after { transform: skewX(-18deg) translateX(420%); }
+.gallery__item img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  transition: transform .7s var(--ease);
+}
 .gallery__item figcaption {
   position: absolute;
   left: 0; right: 0; bottom: 0;
