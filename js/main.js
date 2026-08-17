@@ -121,16 +121,27 @@
   const tiltEls = document.querySelectorAll("[data-tilt]");
   if (window.matchMedia("(hover: hover)").matches) {
     tiltEls.forEach((el) => {
+      let rafId = 0, rx = 0, ry = 0;
+      const applyTilt = () => {
+        rafId = 0;
+        el.style.transform =
+          "perspective(900px) rotateX(" + (-ry * 8).toFixed(2) + "deg) rotateY(" +
+          (rx * 10).toFixed(2) + "deg) translateY(-4px) scale(1.01)";
+      };
       el.addEventListener("mousemove", (e) => {
         const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform =
-          "perspective(900px) rotateX(" + (-y * 8).toFixed(2) + "deg) rotateY(" +
-          (x * 10).toFixed(2) + "deg) translateY(-4px) scale(1.01)";
+        rx = (e.clientX - r.left) / r.width - 0.5;
+        ry = (e.clientY - r.top) / r.height - 0.5;
+        if (el.dataset.tilt) return;
+        el.dataset.tilt = "1";
+        el.style.transition = "none";
+        rafId = requestAnimationFrame(applyTilt);
       });
       el.addEventListener("mouseleave", () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
         el.style.transform = "";
+        el.style.transition = "";
+        delete el.dataset.tilt;
       });
     });
   }
@@ -141,14 +152,25 @@
   const magneticEls = document.querySelectorAll(".magnetic");
   if (window.matchMedia("(hover: hover)").matches) {
     magneticEls.forEach((el) => {
+      let rafId = 0, mx = 0, my = 0;
+      const applyMagnet = () => {
+        rafId = 0;
+        el.style.transform = "translate(" + mx.toFixed(1) + "px," + my.toFixed(1) + "px)";
+      };
       el.addEventListener("mousemove", (e) => {
         const r = el.getBoundingClientRect();
-        const mx = (e.clientX - r.left - r.width / 2) * 0.28;
-        const my = (e.clientY - r.top - r.height / 2) * 0.38;
-        el.style.transform = "translate(" + mx.toFixed(1) + "px," + my.toFixed(1) + "px)";
+        mx = (e.clientX - r.left - r.width / 2) * 0.28;
+        my = (e.clientY - r.top - r.height / 2) * 0.38;
+        if (el.dataset.magnet) return;
+        el.dataset.magnet = "1";
+        el.style.transition = "transform .12s ease-out";
+        rafId = requestAnimationFrame(applyMagnet);
       });
       el.addEventListener("mouseleave", () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
         el.style.transform = "";
+        el.style.transition = "";
+        delete el.dataset.magnet;
       });
     });
   }
@@ -245,8 +267,18 @@
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   /* ============================================================
-     12. SMOOTH SCROLL (respect reduced motion)
+     12. SMOOTH SCROLL — rAF eased (respect reduced motion)
      ============================================================ */
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let scrollAnim = 0;
+
+  function cancelScrollAnim() {
+    if (scrollAnim) {
+      cancelAnimationFrame(scrollAnim);
+      scrollAnim = 0;
+    }
+  }
+
   document.querySelectorAll('a[href^="#"]').forEach((a) => {
     a.addEventListener("click", (e) => {
       const id = a.getAttribute("href");
@@ -256,9 +288,27 @@
       e.preventDefault();
       const headerOffset = 74;
       const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-      window.scrollTo({ top, behavior: "smooth" });
+      if (reducedMotion) {
+        window.scrollTo(0, top);
+        return;
+      }
+      cancelScrollAnim();
+      const startY = window.scrollY;
+      const diff = top - startY;
+      const DURATION = 750;
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const t0 = performance.now();
+      (function step(now) {
+        const p = Math.min((now - t0) / DURATION, 1);
+        window.scrollTo(0, startY + diff * ease(p));
+        if (p < 1) scrollAnim = requestAnimationFrame(step);
+        else scrollAnim = 0;
+      })(t0);
     });
   });
+
+  window.addEventListener("wheel", cancelScrollAnim, { passive: true });
+  window.addEventListener("touchstart", cancelScrollAnim, { passive: true });
 
   onScrollNav();
   window.addEventListener("scroll", onScrollNav, { passive: true });
